@@ -1,0 +1,7 @@
+matplotlib>=3.8
+mujoco==4.2.*
+numpy>=1.26
+opencv-python-headless>=4.9
+pytest>=8
+ruff>=0.6
+scipy>=1.11

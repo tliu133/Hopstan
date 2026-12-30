@@ -1,0 +1,160 @@
+# Nominal robot parameters. SI units throughout.
+#
+# The MuJoCo model generator, the C++ controller/estimator and the analysis
+# scripts all read this file, so a value is only ever changed in one place.
+# Values marked (est) are estimates and must be replaced by CAD numbers or by
+# the output of tools/identify.py, which writes params/identified.toml.
+# Only "[section]" headers and "key = number" lines are allowed.
+
+[leg]
+l_thigh = 0.10
+l_shank = 0.10
+foot_radius = 0.008          # hemispherical TPU pad (est)
+r_touchdown = 0.17           # hip to foot centre at touchdown
+r_min = 0.070                # mechanical stop, folded
+r_max = 0.190                # mechanical stop, extended
+thigh_mass = 0.045           # (est) includes the knee pulley share
+thigh_com = 0.045            # (est) distance from the hip
+thigh_inertia = 6.0e-5       # (est) about the thigh COM
+shank_mass = 0.035           # (est)
+shank_com = 0.030            # (est) distance from the knee
+shank_inertia = 3.0e-5       # (est)
+foot_mass = 0.010            # (est)
+
+[body]
+mass = 0.730                 # total 0.900 minus leg and wheel
+inertia = 0.003              # pitch inertia about the hip axis (est)
+com_x = 0.003                # COM offset from the pitch axis, forward (est)
+com_z = 0.004                # COM offset from the pitch axis, up (est)
+imu_x = 0.010                # IMU position in the body frame (est)
+imu_z = 0.015
+
+[boom]
+length = 1.0
+mass = 0.060                 # carbon tube (est)
+tip_mass = 0.0               # extra mass at the tip, e.g. bearing (est)
+pivot_height = 0.20
+yaw_friction = 0.004         # N*m, bearing and cable drag (est)
+elev_friction = 0.004        # N*m (est)
+pitch_friction = 0.0005      # N*m (est)
+yaw_damping = 0.002          # N*m*s/rad (est)
+elev_damping = 0.002
+pitch_damping = 0.0001
+
+[leg_motor]                  # MAD 5010 110KV on a B-G431B-ESC1
+kt = 0.1176                  # N*m/A, Berkeley Humanoid Lite measurement
+resistance = 0.62            # ohm
+rotor_inertia = 4.0e-5       # (est)
+friction = 0.006             # N*m coulomb, bearings and cogging (est)
+damping = 2.0e-5             # N*m*s/rad (est)
+current_limit = 20.0         # A, firmware limit
+bus_voltage = 24.0
+
+[capstan]
+ratio = 3.0
+cable_sign = 1.0             # +1/-1: winding direction of the hip coupling
+stiffness = 15.0             # N*m/rad seen at the motor pulley (est)
+cable_damping = 0.004        # N*m*s/rad seen at the motor pulley (est)
+friction = 0.05              # N*m coulomb at the knee (est)
+damping = 0.002              # N*m*s/rad at the knee (est)
+
+[wheel]                      # iFlight GM3506, 80 g rim
+mass = 0.080
+inertia = 1.6e-4
+kt = 0.08                    # N*m/A (est, page gives 0.06-0.1 N*m)
+resistance = 5.6
+torque_limit = 0.06
+friction = 0.001             # N*m (est)
+damping = 1.0e-5
+
+[contact]
+friction = 0.8               # foot on rubber mat (est)
+stiffness = 40000.0          # N/m, TPU pad (est)
+damping = 60.0               # N*s/m (est)
+
+[timing]
+control_dt = 0.001
+command_delay = 0.001        # s, command sent to torque applied (est)
+drive_dt = 0.0005            # impedance loop period on the driver board
+
+[sensors]
+encoder_counts = 16384.0
+velocity_noise = 0.05        # rad/s, motor side (est)
+current_noise = 0.05         # A
+accel_noise = 0.05           # m/s^2 per 1 kHz sample (est)
+gyro_noise = 0.005           # rad/s per 1 kHz sample (est)
+accel_bias = 0.05            # m/s^2 (est)
+gyro_bias = 0.01             # rad/s (est)
+boom_counts = 4096.0
+
+[hopper]
+stiffness = 700.0            # virtual leg spring, N/m
+damping_ratio = 0.05
+energy_kp = 0.5              # fraction of the height error corrected at once
+energy_ki = 0.35             # per hop, builds the loss estimate
+energy_loss_init = 0.35      # J, first guess of the loss per hop
+energy_max = 2.2             # J per hop
+thrust_max = 45.0            # N
+height_step = 0.015          # m per hop, set-point ramp
+speed_step = 0.08            # m/s per hop
+foot_speed_gain = 0.010      # s, foot placement per speed error
+foot_speed_ki = 0.003        # s per hop, removes the steady speed error
+foot_trim_max = 0.020        # m, limit of that integral
+foot_max = 0.075             # m, largest foot offset from the hip
+pitch_kp = 2.0               # N*m/rad, stance hip torque
+pitch_kd = 0.12              # N*m*s/rad
+hip_friction_use = 0.5       # share of the friction cone the hip may use
+r_retract = 0.145            # leg length during the swing
+hip_kp = 9.0                 # N*m/rad, swing impedance at the motors
+hip_kd = 0.12
+knee_kp = 1.6
+knee_kd = 0.012
+touchdown_compression = 0.005
+touchdown_force = 12.0       # N
+min_flight_time = 0.060
+min_compression_time = 0.015
+min_extension_time = 0.015
+max_stance_time = 0.400
+
+[reaction]
+kp = 1.2                     # N*m/rad
+kd = 0.096                   # N*m*s/rad
+swing_feedforward = 1.0      # 0..1, cancels the hip reaction in flight
+desaturation = 4.0e-4        # N*m per rad/s of wheel speed in stance
+speed_limit = 150.0          # rad/s
+
+[estimator]
+q_z = 1.0e-4                 # process noise, standard deviation per sqrt(s)
+q_v = 0.05
+q_pitch = 0.008
+q_bias = 0.0005
+r_z = 0.001                  # measurement noise in stance, standard deviation
+r_v = 0.06
+touchdown_inflation = 10.0   # noise factor right after touchdown
+touchdown_settle = 0.006     # s
+
+[safety]
+max_pitch = 0.785            # rad
+soft_limit_margin = 0.004    # m, leg length margin to the mechanical stops
+hip_limit = 1.3              # rad, leg angle relative to the body
+rms_current_limit = 12.0     # A, thermal limit on the filtered i^2
+rms_time_constant = 5.0      # s
+max_missed_frames = 5.0
+damping_gain = 0.02          # N*m*s/rad at the motors after a trip
+
+[hw]                         # wiring of the real robot, see HW_TODO.md
+hip_node = 1.0               # CAN node IDs
+knee_node = 2.0
+wheel_node = 3.0
+sensor_node = 4.0
+hip_dir = 1.0                # +1/-1: motor direction relative to the model
+knee_dir = 1.0
+wheel_dir = 1.0
+imu_forward = 1.0            # IMU axis (1 x, 2 y, 3 z, negative: reversed)
+imu_up = 3.0                 # that points forward / up in the body
+imu_pitch = -2.0             # gyro axis of a nose-up rotation
+yaw_dir = 1.0
+elev_dir = 1.0
+pitch_dir = 1.0
+collect_timeout = 0.0007     # s after SYNC, then the last frame is reused
+heartbeat_timeout_ms = 20.0  # drives stop after this long without the host
